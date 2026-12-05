@@ -1,0 +1,2 @@
+// ONE place for keys. Used by the main site and all sub-sites.
+window.FTL={SUPABASE_URL:"https://ibloamxgakzzaqwcobxo.supabase.co",SUPABASE_KEY:"sb_publishable_NtboN5uVZ8PNsiqXKuZicg_gZa0PeMd",FORMSPREE_ID:"https://formspree.io/f/xwlojbbk"};
