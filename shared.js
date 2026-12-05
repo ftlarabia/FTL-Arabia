@@ -73,6 +73,8 @@ function renderAccountUI(){
 }
 function openAccount(){const m=$('#acctModal'),s=$('#acctScrim');if(m&&s){m.classList.add('open');s.classList.add('open');renderAccountUI()}}
 function closeAccount(){const m=$('#acctModal'),s=$('#acctScrim');if(m&&s){m.classList.remove('open');s.classList.remove('open')}}
+function openThemePicker(){const m=$('#themeModal'),s=$('#themeScrim');if(m&&s){m.classList.add('open');s.classList.add('open')}}
+function closeThemePicker(){const m=$('#themeModal'),s=$('#themeScrim');if(m&&s){m.classList.remove('open');s.classList.remove('open')}}
 function cartCount(){return CART.reduce((n,i)=>n+i.qty,0)}
 function cartTotal(){return CART.reduce((n,i)=>n+i.qty*i.price,0)}
 function addToCart(p){const row=CART.find(i=>i.id===p.id);if(row)row.qty++;else CART.push({id:p.id,name:p.name,price:+p.price_aed,img:p.image_url||'',qty:1});saveCart();renderCartUI()}
@@ -155,7 +157,10 @@ function hexToHsl(hex){hex=(hex||'#000000').replace('#','');if(hex.length===3)he
 function hslToHex(h,s,l){let r,g,b;if(s===0){r=g=b=l}else{const hue2rgb=(p,q,t)=>{if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p};const q=l<0.5?l*(1+s):l+s-l*s,p=2*l-q;r=hue2rgb(p,q,h+1/3);g=hue2rgb(p,q,h);b=hue2rgb(p,q,h-1/3)}const toHex=x=>Math.round(Math.max(0,Math.min(1,x))*255).toString(16).padStart(2,'0');return'#'+toHex(r)+toHex(g)+toHex(b)}
 function tint(hex,o){const[h,s]=hexToHsl(hex);let ns=s;if(o.sMax!=null)ns=Math.min(ns,o.sMax);if(o.sMin!=null)ns=Math.max(ns,o.sMin);return hslToHex(h,ns,o.l)}
 function darkenIfLight(hex){const[h,s,l]=hexToHsl(hex);return l>0.55?hslToHex(h,Math.max(s,0.45),0.40):hex}
-function applyDarkTheme(){const th=S.theme;for(const k in th)document.documentElement.style.setProperty('--'+k,C['th.'+k]??th[k]);const rt=document.documentElement.style;rt.setProperty('--bg-decor',C['th.bgDecor']||'none');rt.setProperty('--bg-decor-size',C['th.bgDecorSize']||'cover');rt.setProperty('--bg-decor-repeat',C['th.bgDecorRepeat']||'no-repeat')}
+function userTheme(){return localStorage.getItem('ftl_user_theme_'+(window.SITE&&window.SITE.id))||null}
+function saveUserTheme(id){localStorage.setItem('ftl_user_theme_'+(window.SITE&&window.SITE.id),id)}
+function clearUserTheme(){localStorage.removeItem('ftl_user_theme_'+(window.SITE&&window.SITE.id))}
+function applyDarkTheme(){const th=S.theme;for(const k in th)document.documentElement.style.setProperty('--'+k,C['th.'+k]??th[k]);const rt=document.documentElement.style;rt.setProperty('--bg-decor',C['th.bgDecor']||'none');rt.setProperty('--bg-decor-size',C['th.bgDecorSize']||'cover');rt.setProperty('--bg-decor-repeat',C['th.bgDecorRepeat']||'no-repeat');const ut=userTheme();if(ut&&typeof THEMES!=='undefined'){const t=THEMES.find(x=>x.id===ut);if(t){rt.setProperty('--ac',t.ac);rt.setProperty('--ac2',t.ac2);rt.setProperty('--bg',t.bg);rt.setProperty('--bg2',t.bg2);rt.setProperty('--bg-decor',t.decor);rt.setProperty('--bg-decor-size',t.dsize);rt.setProperty('--bg-decor-repeat',t.drep)}}}
 function applyLightVariant(){const dv=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim()||'#000000';const bg=dv('bg'),bg2=dv('bg2'),ac=dv('ac'),ac2=dv('ac2');const rt=document.documentElement.style;rt.setProperty('--bg',tint(bg,{l:.96,sMax:.35}));rt.setProperty('--bg2',tint(bg2,{l:.99,sMax:.18}));rt.setProperty('--ink',tint(bg,{l:.14,sMax:.30}));rt.setProperty('--mut',tint(bg,{l:.42,sMax:.18}));rt.setProperty('--ac',darkenIfLight(ac));rt.setProperty('--ac2',darkenIfLight(ac2))}
 function resetThemeVars(){document.documentElement.style.removeProperty('--ink');document.documentElement.style.removeProperty('--mut');applyDarkTheme()}
 const famName=v=>{const m=/^['"]?([^'",]+)/.exec(v||'');return m?m[1]:''};
@@ -487,8 +492,14 @@ function doRender(){
   document.title=S.name;
   $('#root').innerHTML=`<div id="bar"></div><div class="brandmark">✦</div>
   <div class="strip"><span>${E('ann',S.ann)}</span><span>${netLinks()}</span></div>
-  <header><a class="logo" href="#${S.tabs[0].id}"><i>${EI('logomark',S.mark)}</i>${E('brand',S.name)}</a><nav>${navLinks()}<button id="th" title="Light or dark">◐</button><button id="sfxBtn" title="Sound on/off">${sfxOn()?'🔊':'🔇'}</button><button id="acctBtn" title="Account">👤</button><button id="cartBtn" title="Cart">🛒<span id="cartCount"></span></button></nav></header>
+  <header><a class="logo" href="#${S.tabs[0].id}"><i>${EI('logomark',S.mark)}</i>${E('brand',S.name)}</a><nav>${navLinks()}<button id="themeBtn" title="Change theme">🎨</button><button id="th" title="Light or dark">◐</button><button id="sfxBtn" title="Sound on/off">${sfxOn()?'🔊':'🔇'}</button><button id="acctBtn" title="Account">👤</button><button id="cartBtn" title="Cart">🛒<span id="cartCount"></span></button></nav></header>
   <div id="cartDrawer"></div><div id="cartScrim"></div>
+  <div id="themeScrim"></div><div id="themeModal">
+    <button class="modal-close" id="closeTheme" type="button">✕</button>
+    <h2>Choose a theme</h2>
+    <p class="sub">Pick a look — this is saved just for you, on this device.</p>
+    <div class="themes-grid" id="userThemesGrid">${THEMES.map(t=>`<button type="button" class="theme-sw${t.id===(userTheme()||C['th.themeName']||'classic')?' on':''}" data-th="${t.id}" style="background:linear-gradient(135deg,${t.bg},${t.bg2} 55%,${t.ac} 120%)"><span style="display:flex;gap:4px"><span class="theme-dot" style="background:${t.ac}"></span><span class="theme-dot" style="background:${t.ac2}"></span></span><b>${t.name}</b></button>`).join('')}</div>
+  </div>
   <div id="acctScrim"></div><div id="acctModal">
     <button class="modal-close" id="closeAcct" type="button">✕</button>
     <h2>Account</h2>
@@ -636,6 +647,19 @@ function wire(){
     if(r.ok){if(sb)sb.from('leads').insert({site:S.id,name:d.get('name'),email:d.get('email'),phone:d.get('phone'),topic:d.get('topic'),message:d.get('message')});basket=[];sessionStorage.b='[]';tray();f.style.display='none';f.nextElementSibling.style.display='block';SFX.success()}else{SFX.error();alert('Could not send. Try again.')}});
   $$('.tilt').forEach(c=>{c.onmousemove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(700px) rotateY(${x*12}deg) rotateX(${-y*12}deg)`};c.onmouseleave=()=>c.style.transform=''});
   $('#th').onclick=()=>{SFX.click();const on=!document.body.classList.contains('lt');localStorage.lt=+on;document.body.classList.toggle('lt',on);if(on)applyLightVariant();else resetThemeVars()};
+  const themeBtn=$('#themeBtn');if(themeBtn)themeBtn.onclick=()=>{SFX.open();openThemePicker()};
+  const closeTheme=$('#closeTheme');if(closeTheme)closeTheme.onclick=()=>{SFX.close();closeThemePicker()};
+  const themeScrim=$('#themeScrim');if(themeScrim)themeScrim.onclick=()=>{SFX.close();closeThemePicker()};
+  $$('#userThemesGrid .theme-sw').forEach(b=>b.onclick=()=>{
+    const t=THEMES.find(x=>x.id===b.dataset.th);if(!t)return;
+    const rt=document.documentElement.style;
+    rt.setProperty('--ac',t.ac);rt.setProperty('--ac2',t.ac2);rt.setProperty('--bg',t.bg);rt.setProperty('--bg2',t.bg2);
+    rt.setProperty('--bg-decor',t.decor);rt.setProperty('--bg-decor-size',t.dsize);rt.setProperty('--bg-decor-repeat',t.drep);
+    saveUserTheme(t.id);
+    $$('#userThemesGrid .theme-sw').forEach(x=>x.classList.toggle('on',x===b));
+    if(document.body.classList.contains('lt'))applyLightVariant();
+    SFX.click();
+  });
   const sfxBtn=$('#sfxBtn');if(sfxBtn)sfxBtn.onclick=()=>{const on=!sfxOn();localStorage.ftl_sfx=on?'1':'0';sfxBtn.textContent=on?'🔊':'🔇';if(on)SFX.click()};
   $$('nav a').forEach(a=>a.addEventListener('click',()=>SFX.nav()));
   const cartBtn=$('#cartBtn');if(cartBtn)cartBtn.onclick=()=>{const opening=!$('#cartDrawer').classList.contains('open');$('#cartDrawer').classList.toggle('open');$('#cartScrim').classList.toggle('open');opening?SFX.open():SFX.close()};

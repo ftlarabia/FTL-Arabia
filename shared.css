@@ -75,7 +75,7 @@ footer{padding:50px 5vw 30px;background:#0006;display:grid;grid-template-columns
 .tl2fill{position:absolute;left:3px;top:0;width:4px;background:var(--ac);border-radius:2px;height:calc(var(--prog,0)*100%);transition:height .1s linear;z-index:1}
 .stat.rv.in{animation:statpop .5s ease}
 @keyframes statpop{0%{transform:scale(.85)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
-body:before{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body:after{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .brandmark{position:fixed;top:14px;right:14px;z-index:97;width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:var(--ac2);font-size:1.3rem;animation:spin 14s linear infinite;pointer-events:none;opacity:.6}
 @keyframes spin{to{transform:rotate(360deg)}}
 .eyebrow{font:700 .78rem var(--f2);letter-spacing:.14em;text-transform:uppercase;color:var(--ac2);margin-bottom:12px;display:flex;align-items:center;gap:10px}
@@ -154,4 +154,10 @@ body:before{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;opa
 #acctModal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(92vw,400px);max-height:88vh;overflow:auto;background:var(--bg2);border-radius:16px;padding:34px;z-index:98;display:none;box-shadow:0 20px 60px #0008}
 #acctModal.open{display:block}
 #acctModal h2{margin-top:0}
+#themeScrim{position:fixed;inset:0;background:#000a;z-index:97;display:none}
+#themeScrim.open{display:block}
+#themeModal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,800px);max-height:88vh;overflow:auto;background:var(--bg2);border-radius:16px;padding:34px;z-index:98;display:none;box-shadow:0 20px 60px #0008}
+#themeModal.open{display:block}
+#themeModal h2{margin-top:0}
+#themeModal p.sub{color:var(--mut);font-size:.85rem;margin:-4px 0 16px}
 #acctBtn.on{color:var(--ac)}
