@@ -51,15 +51,17 @@ async function syncCartFromCloud(){
   cartSyncing=false;
   pushCartToCloud();
 }
+function cleanAuthHash(){if(/access_token=|refresh_token=|error_description=/.test(location.hash)){history.replaceState(null,'',location.pathname+'#'+S.tabs[0].id);route()}}
 async function initAuth(){
   if(!sb)return;
   const{data:{session}}=await sb.auth.getSession();
   USER=session?session.user:null;
   if(USER)await syncCartFromCloud();
   renderAccountUI();
+  cleanAuthHash();
   sb.auth.onAuthStateChange(async(event,session)=>{
     USER=session?session.user:null;
-    if(event==='SIGNED_IN')await syncCartFromCloud();
+    if(event==='SIGNED_IN'){await syncCartFromCloud();cleanAuthHash()}
     renderAccountUI();
   });
 }
@@ -160,7 +162,7 @@ function darkenIfLight(hex){const[h,s,l]=hexToHsl(hex);return l>0.55?hslToHex(h,
 function userTheme(){return localStorage.getItem('ftl_user_theme_'+(window.SITE&&window.SITE.id))||null}
 function saveUserTheme(id){localStorage.setItem('ftl_user_theme_'+(window.SITE&&window.SITE.id),id)}
 function clearUserTheme(){localStorage.removeItem('ftl_user_theme_'+(window.SITE&&window.SITE.id))}
-function applyDarkTheme(){const th=S.theme;for(const k in th)document.documentElement.style.setProperty('--'+k,C['th.'+k]??th[k]);const rt=document.documentElement.style;rt.setProperty('--bg-decor',C['th.bgDecor']||'none');rt.setProperty('--bg-decor-size',C['th.bgDecorSize']||'cover');rt.setProperty('--bg-decor-repeat',C['th.bgDecorRepeat']||'no-repeat');const ut=userTheme();if(ut&&typeof THEMES!=='undefined'){const t=THEMES.find(x=>x.id===ut);if(t){rt.setProperty('--ac',t.ac);rt.setProperty('--ac2',t.ac2);rt.setProperty('--bg',t.bg);rt.setProperty('--bg2',t.bg2);rt.setProperty('--bg-decor',t.decor);rt.setProperty('--bg-decor-size',t.dsize);rt.setProperty('--bg-decor-repeat',t.drep)}}}
+function applyDarkTheme(){const th=S.theme;for(const k in th)document.documentElement.style.setProperty('--'+k,C['th.'+k]??th[k]);const rt=document.documentElement.style;rt.setProperty('--bg-decor',C['th.bgDecor']||'none');rt.setProperty('--bg-decor-size',C['th.bgDecorSize']||'cover');rt.setProperty('--bg-decor-repeat',C['th.bgDecorRepeat']||'no-repeat');const ut=userTheme();if(ut&&typeof allThemes!=='undefined'){const t=allThemes().find(x=>x.id===ut);if(t){rt.setProperty('--ac',t.ac);rt.setProperty('--ac2',t.ac2);rt.setProperty('--bg',t.bg);rt.setProperty('--bg2',t.bg2);rt.setProperty('--bg-decor',t.decor);rt.setProperty('--bg-decor-size',t.dsize);rt.setProperty('--bg-decor-repeat',t.drep)}}}
 function applyLightVariant(){const dv=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim()||'#000000';const bg=dv('bg'),bg2=dv('bg2'),ac=dv('ac'),ac2=dv('ac2');const rt=document.documentElement.style;rt.setProperty('--bg',tint(bg,{l:.96,sMax:.35}));rt.setProperty('--bg2',tint(bg2,{l:.99,sMax:.18}));rt.setProperty('--ink',tint(bg,{l:.14,sMax:.30}));rt.setProperty('--mut',tint(bg,{l:.42,sMax:.18}));rt.setProperty('--ac',darkenIfLight(ac));rt.setProperty('--ac2',darkenIfLight(ac2))}
 function resetThemeVars(){document.documentElement.style.removeProperty('--ink');document.documentElement.style.removeProperty('--mut');applyDarkTheme()}
 const famName=v=>{const m=/^['"]?([^'",]+)/.exec(v||'');return m?m[1]:''};
@@ -182,6 +184,10 @@ const THEMES=[
 {id:'y2k-checker',name:'Y2K Checker ♟️',ac:'#49c5c5',ac2:'#fdf6d8',bg:'#0b2a2a',bg2:'#113636',decor:'conic-gradient(from 90deg at 1px 1px,#49c5c53d 90deg,transparent 90deg)',dsize:'36px 36px',drep:'repeat'},
 {id:'midnight-berry',name:'Midnight Berry 🍇',ac:'#d6336c',ac2:'#f7c6d9',bg:'#1f0a16',bg2:'#301024',decor:'radial-gradient(ellipse 55% 45% at 10% 18%,#d6336c4d 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 90% 14%,#f7c6d940 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 18% 88%,#9c214f40 0%,transparent 60%),radial-gradient(ellipse 55% 45% at 85% 82%,#d6336c3d 0%,transparent 55%)',dsize:'cover',drep:'no-repeat'}
 ];
+function customBgs(){try{return JSON.parse(C['th.customBgs']||'[]')}catch(e){return[]}}
+function saveCustomBgs(list){C['th.customBgs']=JSON.stringify(list)}
+function allThemes(){return THEMES.concat(customBgs().map(b=>({id:b.id,name:b.name||'Custom',ac:b.ac||'#ffb703',ac2:b.ac2||'#2ec4b6',bg:b.ac||'#0a2540',bg2:b.ac2||'#0f3157',decor:`url("${b.url}")`,dsize:'cover',drep:'no-repeat',isCustom:true,url:b.url})))}
+function themeSwHTML(t,curId){const bgStyle=t.isCustom?`background-image:url("${t.url}");background-size:cover;background-position:center`:`background:linear-gradient(135deg,${t.bg},${t.bg2} 55%,${t.ac} 120%)`;return`<button type="button" class="theme-sw${t.id===curId?' on':''}" data-th="${t.id}" style="${bgStyle}"><span style="display:flex;gap:4px"><span class="theme-dot" style="background:${t.ac}"></span><span class="theme-dot" style="background:${t.ac2}"></span></span><b>${t.name}</b></button>`}
 const OUTRO_COPY={
 trade:'Ready to stock up?',
 tech:'Ready to deploy?',
@@ -300,8 +306,20 @@ function panelDesign(){
   const hp=heroKeyPrefix();
   const curTheme=C['th.themeName']||'classic';
   return `<h3 style="margin-bottom:6px">Themes</h3>
-  <p style="color:var(--mut);font-size:.85rem;max-width:560px;margin-bottom:14px">Pick an aesthetic - it sets the colours and background for the whole site in one click. You can still fine-tune the exact colours below after.</p>
-  <div class="themes-grid">${THEMES.map(t=>`<button type="button" class="theme-sw${t.id===curTheme?' on':''}" data-th="${t.id}" style="background:linear-gradient(135deg,${t.bg},${t.bg2} 55%,${t.ac} 120%)"><span style="display:flex;gap:4px"><span class="theme-dot" style="background:${t.ac}"></span><span class="theme-dot" style="background:${t.ac2}"></span></span><b>${t.name}</b></button>`).join('')}</div>
+  <p style="color:var(--mut);font-size:.85rem;max-width:560px;margin-bottom:14px">Pick an aesthetic - it sets the colours and background for the whole site in one click. You can still fine-tune the exact colours below after. Visitors can also pick their own theme from the 🎨 button - this one is just the default everyone sees first.</p>
+  <div class="themes-grid">${allThemes().map(t=>themeSwHTML(t,curTheme)).join('')}</div>
+  <h3 style="margin:22px 0 4px">Custom backgrounds</h3>
+  <p style="color:var(--mut);font-size:.85rem;max-width:560px;margin-bottom:14px">Upload your own background images (like wallpapers) - they'll show up as extra theme choices above and in every visitor's theme picker, each with its own accent colours.</p>
+  <div class="themes-grid" id="customBgGrid">${customBgs().map(b=>`<div class="cd" data-cbid="${b.id}" style="padding:10px;display:flex;flex-direction:column;gap:8px">
+    <div style="height:70px;border-radius:10px;background-image:url('${b.url}');background-size:cover;background-position:center"></div>
+    <input type="text" class="cbname" value="${b.name||''}" placeholder="Name" style="font-size:.8rem;padding:4px 6px">
+    <div style="display:flex;gap:8px;align-items:center">
+      <label style="font-size:.78rem;display:flex;align-items:center;gap:4px">Accent <input type="color" class="cbac" value="${b.ac||'#ffb703'}"></label>
+      <label style="font-size:.78rem;display:flex;align-items:center;gap:4px">Accent 2 <input type="color" class="cbac2" value="${b.ac2||'#2ec4b6'}"></label>
+    </div>
+    <button type="button" class="btn cbdel" style="background:transparent;border:1px solid var(--mut);color:var(--mut);font-size:.78rem;padding:4px 8px">Remove</button>
+  </div>`).join('')}</div>
+  <button class="btn" id="addBgUpload" type="button" style="margin-bottom:26px">+ Upload background</button>
   <h3 style="margin:22px 0 10px">Colours</h3>
   <div class="ci" style="max-width:420px;margin-bottom:20px">
   <label>Accent <input type="color" id="c1"></label>
@@ -442,7 +460,7 @@ function fillAdPanel(){
     el.innerHTML=panelDesign();
     [['c1','ac'],['c2','ac2'],['c3','bg'],['c4','bg2']].forEach(([id,key])=>{const i=$('#'+id);if(i){i.value=getComputedStyle(document.documentElement).getPropertyValue('--'+key).trim();i.oninput=e=>{document.documentElement.style.setProperty('--'+key,e.target.value);C['th.'+key]=e.target.value;if(document.body.classList.contains('lt'))applyLightVariant()}}});
     $$('.theme-sw',el).forEach(b=>b.onclick=()=>{
-      const t=THEMES.find(x=>x.id===b.dataset.th);if(!t)return;
+      const t=allThemes().find(x=>x.id===b.dataset.th);if(!t)return;
       const rt=document.documentElement.style;
       rt.setProperty('--ac',t.ac);rt.setProperty('--ac2',t.ac2);rt.setProperty('--bg',t.bg);rt.setProperty('--bg2',t.bg2);
       rt.setProperty('--bg-decor',t.decor);rt.setProperty('--bg-decor-size',t.dsize);rt.setProperty('--bg-decor-repeat',t.drep);
@@ -451,6 +469,37 @@ function fillAdPanel(){
       $$('.theme-sw',el).forEach(x=>x.classList.toggle('on',x===b));
       if(document.body.classList.contains('lt'))applyLightVariant();
       SFX.click&&SFX.click();
+    });
+    const bgUploadBtn=$('#addBgUpload');if(bgUploadBtn)bgUploadBtn.onclick=()=>{
+      const input=document.createElement('input');input.type='file';input.accept='image/*';
+      input.onchange=async()=>{
+        const f=input.files[0];if(!f)return;
+        if(!sb)return alert('Supabase is not connected - cannot upload images right now.');
+        const ext=(f.name.split('.').pop()||'jpg').toLowerCase();
+        const path=`bg-themes/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+        const{error:upErr}=await sb.storage.from('ftl-media').upload(path,f,{upsert:true,cacheControl:'3600'});
+        if(upErr)return alert('Upload failed: '+upErr.message);
+        const{data:pub}=sb.storage.from('ftl-media').getPublicUrl(path);
+        const list=customBgs();
+        list.push({id:'custom-'+Date.now(),name:f.name.replace(/\.[^.]+$/,''),url:pub.publicUrl,ac:'#ffb703',ac2:'#2ec4b6'});
+        saveCustomBgs(list);
+        await persistContent();
+        render();
+      };
+      input.click();
+    };
+    $$('.cbdel',el).forEach(b=>b.onclick=async()=>{
+      const id=b.closest('[data-cbid]').dataset.cbid;
+      saveCustomBgs(customBgs().filter(x=>x.id!==id));
+      await persistContent();
+      render();
+    });
+    $$('[data-cbid]',el).forEach(row=>{
+      const id=row.dataset.cbid;
+      const upd=patch=>{const list=customBgs();const i=list.findIndex(x=>x.id===id);if(i>-1){list[i]={...list[i],...patch};saveCustomBgs(list)}};
+      const nameI=$('.cbname',row);if(nameI)nameI.oninput=()=>upd({name:nameI.value});
+      const acI=$('.cbac',row);if(acI)acI.oninput=()=>upd({ac:acI.value});
+      const ac2I=$('.cbac2',row);if(ac2I)ac2I.oninput=()=>upd({ac2:ac2I.value});
     });
     const f1cur=famName(getComputedStyle(document.documentElement).getPropertyValue('--f1'));
     const f2cur=famName(getComputedStyle(document.documentElement).getPropertyValue('--f2'));
@@ -498,7 +547,7 @@ function doRender(){
     <button class="modal-close" id="closeTheme" type="button">✕</button>
     <h2>Choose a theme</h2>
     <p class="sub">Pick a look — this is saved just for you, on this device.</p>
-    <div class="themes-grid" id="userThemesGrid">${THEMES.map(t=>`<button type="button" class="theme-sw${t.id===(userTheme()||C['th.themeName']||'classic')?' on':''}" data-th="${t.id}" style="background:linear-gradient(135deg,${t.bg},${t.bg2} 55%,${t.ac} 120%)"><span style="display:flex;gap:4px"><span class="theme-dot" style="background:${t.ac}"></span><span class="theme-dot" style="background:${t.ac2}"></span></span><b>${t.name}</b></button>`).join('')}</div>
+    <div class="themes-grid" id="userThemesGrid">${allThemes().map(t=>themeSwHTML(t,userTheme()||C['th.themeName']||'classic')).join('')}</div>
   </div>
   <div id="acctScrim"></div><div id="acctModal">
     <button class="modal-close" id="closeAcct" type="button">✕</button>
@@ -532,7 +581,7 @@ function render(){
 }
 function calc(el){const v={},c={};$$('[data-v]',el).forEach(i=>v[i.dataset.v]=+i.value||0);$$('[data-c]',el).forEach(i=>c[i.dataset.c]=parseFloat(i.textContent.replace(/[^0-9.]/g,''))||0);let r=0;try{r=Function('v','c','return '+decodeURIComponent(el.dataset.fx))(v,c)}catch(e){}$('.res',el).textContent=isFinite(r)?r.toLocaleString(undefined,{maximumFractionDigits:2}):'—'}
 function tray(){const t=$('#tray');t.style.display=basket.length?'block':'none';t.textContent='Enquiry list ('+basket.length+')'}
-function route(){const h=(location.hash||'#'+S.tabs[0].id).slice(1),p=$('#t-'+h)?h:S.tabs[0].id;
+function route(){let h=(location.hash||'#'+S.tabs[0].id).slice(1);if(!/^[\w-]+$/.test(h))h=S.tabs[0].id;const p=$('#t-'+h)?h:S.tabs[0].id;
   $$('.pg').forEach(e=>e.classList.toggle('on',e.id=='t-'+p));$$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t==p));scrollTo(0,0);
   if(p==S.contact){const m=$('textarea');if(m&&basket.length&&!m.value)m.value='I would like a quote for: '+basket.join(', ')+'.\n'}
   $$('.stp,[data-n],.rv').forEach(e=>io.observe(e))}
@@ -651,7 +700,7 @@ function wire(){
   const closeTheme=$('#closeTheme');if(closeTheme)closeTheme.onclick=()=>{SFX.close();closeThemePicker()};
   const themeScrim=$('#themeScrim');if(themeScrim)themeScrim.onclick=()=>{SFX.close();closeThemePicker()};
   $$('#userThemesGrid .theme-sw').forEach(b=>b.onclick=()=>{
-    const t=THEMES.find(x=>x.id===b.dataset.th);if(!t)return;
+    const t=allThemes().find(x=>x.id===b.dataset.th);if(!t)return;
     const rt=document.documentElement.style;
     rt.setProperty('--ac',t.ac);rt.setProperty('--ac2',t.ac2);rt.setProperty('--bg',t.bg);rt.setProperty('--bg2',t.bg2);
     rt.setProperty('--bg-decor',t.decor);rt.setProperty('--bg-decor-size',t.dsize);rt.setProperty('--bg-decor-repeat',t.drep);
@@ -668,8 +717,8 @@ function wire(){
   const acctBtn=$('#acctBtn');if(acctBtn)acctBtn.onclick=()=>{SFX.open();openAccount()};
   const closeAcctBtn=$('#closeAcct');if(closeAcctBtn)closeAcctBtn.onclick=()=>{SFX.close();closeAccount()};
   const acctScrim=$('#acctScrim');if(acctScrim)acctScrim.onclick=()=>{SFX.close();closeAccount()};
-  const googleBtn=$('#googleLoginBtn');if(googleBtn)googleBtn.onclick=async()=>{if(!sb)return alert('Accounts are not configured yet.');await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname+location.hash}})};
-  const mlForm=$('#magicLinkForm');if(mlForm)mlForm.onsubmit=async e=>{e.preventDefault();if(!sb)return;const email=new FormData(mlForm).get('email');const msg=$('#magicLinkMsg');if(msg)msg.textContent='Sending…';const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname+location.hash}});if(msg)msg.textContent=error?error.message:'Check your email for a sign-in link.'};
+  const googleBtn=$('#googleLoginBtn');if(googleBtn)googleBtn.onclick=async()=>{if(!sb)return alert('Accounts are not configured yet.');await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})};
+  const mlForm=$('#magicLinkForm');if(mlForm)mlForm.onsubmit=async e=>{e.preventDefault();if(!sb)return;const email=new FormData(mlForm).get('email');const msg=$('#magicLinkMsg');if(msg)msg.textContent='Sending…';const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});if(msg)msg.textContent=error?error.message:'Check your email for a sign-in link.'};
   const logoutBtn=$('#logoutBtn');if(logoutBtn)logoutBtn.onclick=async()=>{if(sb)await sb.auth.signOut();USER=null;renderAccountUI();closeAccount()};
   const checkoutScrim=$('#checkoutScrim');if(checkoutScrim)checkoutScrim.onclick=()=>{SFX.close();closeCheckout()};
   $$('.buy').forEach(b=>b.onclick=()=>{const p=PRODUCTS.find(x=>x.id===b.dataset.id);if(p){addToCart(p);b.textContent='Added ✓';setTimeout(()=>b.textContent='Add to cart',900);SFX.add()}});
