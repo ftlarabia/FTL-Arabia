@@ -165,7 +165,7 @@ function clearUserTheme(){localStorage.removeItem('ftl_user_theme_'+(window.SITE
 function userBg(){return localStorage.getItem('ftl_user_bg_'+(window.SITE&&window.SITE.id))||null}
 function saveUserBg(id){localStorage.setItem('ftl_user_bg_'+(window.SITE&&window.SITE.id),id)}
 function clearUserBg(){localStorage.removeItem('ftl_user_bg_'+(window.SITE&&window.SITE.id))}
-function applyDarkTheme(){const th=S.theme;for(const k in th)document.documentElement.style.setProperty('--'+k,C['th.'+k]??th[k]);const rt=document.documentElement.style;rt.setProperty('--bg-decor',C['th.bgDecor']||'none');rt.setProperty('--bg-decor-size',C['th.bgDecorSize']||'cover');rt.setProperty('--bg-decor-repeat',C['th.bgDecorRepeat']||'no-repeat');const ut=userTheme();if(ut&&typeof allThemes!=='undefined'){const t=allThemes().find(x=>x.id===ut);if(t){rt.setProperty('--ac',t.ac);rt.setProperty('--ac2',t.ac2);rt.setProperty('--bg',t.bg);rt.setProperty('--bg2',t.bg2);rt.setProperty('--bg-decor',t.decor);rt.setProperty('--bg-decor-size',t.dsize);rt.setProperty('--bg-decor-repeat',t.drep)}}const bgId=userBg()||C['th.bgImage']||'none';const be=(typeof BACKGROUNDS!=='undefined')?BACKGROUNDS.find(x=>x.id===bgId):null;rt.setProperty('--bg-image',be&&be.url?`url("${be.url}")`:'none');rt.setProperty('--bg-image-blend',be&&be.url?'hue':'normal')}
+function applyDarkTheme(){const th=S.theme;for(const k in th)document.documentElement.style.setProperty('--'+k,C['th.'+k]??th[k]);const rt=document.documentElement.style;rt.setProperty('--bg-decor',C['th.bgDecor']||'none');rt.setProperty('--bg-decor-size',C['th.bgDecorSize']||'cover');rt.setProperty('--bg-decor-repeat',C['th.bgDecorRepeat']||'no-repeat');const ut=userTheme();if(ut&&typeof allThemes!=='undefined'){const t=allThemes().find(x=>x.id===ut);if(t){rt.setProperty('--ac',t.ac);rt.setProperty('--ac2',t.ac2);rt.setProperty('--bg',t.bg);rt.setProperty('--bg2',t.bg2);rt.setProperty('--bg-decor',t.decor);rt.setProperty('--bg-decor-size',t.dsize);rt.setProperty('--bg-decor-repeat',t.drep)}}const bgId=userBg()||C['th.bgImage']||'none';const be=(typeof BACKGROUNDS!=='undefined')?BACKGROUNDS.find(x=>x.id===bgId):null;rt.setProperty('--bg-image',be&&be.url?`url("${be.url}")`:'none');document.body.classList.toggle('has-bg-image',!!(be&&be.url))}
 function applyLightVariant(){const dv=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim()||'#000000';const bg=dv('bg'),bg2=dv('bg2'),ac=dv('ac'),ac2=dv('ac2');const rt=document.documentElement.style;rt.setProperty('--bg',tint(bg,{l:.96,sMax:.35}));rt.setProperty('--bg2',tint(bg2,{l:.99,sMax:.18}));rt.setProperty('--ink',tint(bg,{l:.14,sMax:.30}));rt.setProperty('--mut',tint(bg,{l:.42,sMax:.18}));rt.setProperty('--ac',darkenIfLight(ac));rt.setProperty('--ac2',darkenIfLight(ac2))}
 function resetThemeVars(){document.documentElement.style.removeProperty('--ink');document.documentElement.style.removeProperty('--mut');applyDarkTheme()}
 const famName=v=>{const m=/^['"]?([^'",]+)/.exec(v||'');return m?m[1]:''};
@@ -473,7 +473,7 @@ function fillAdPanel(){
       const bgEntry=BACKGROUNDS.find(x=>x.id===b.dataset.bg);if(!bgEntry)return;
       const rt=document.documentElement.style;
       rt.setProperty('--bg-image',bgEntry.url?`url("${bgEntry.url}")`:'none');
-      rt.setProperty('--bg-image-blend',bgEntry.url?'hue':'normal');
+      document.body.classList.toggle('has-bg-image',!!bgEntry.url);
       C['th.bgImage']=bgEntry.id;
       $$('#adBgGrid .theme-sw',el).forEach(x=>x.classList.toggle('on',x===b));
       SFX.click&&SFX.click();
@@ -693,7 +693,7 @@ function wire(){
     const bgEntry=BACKGROUNDS.find(x=>x.id===b.dataset.bg);if(!bgEntry)return;
     const rt=document.documentElement.style;
     rt.setProperty('--bg-image',bgEntry.url?`url("${bgEntry.url}")`:'none');
-    rt.setProperty('--bg-image-blend',bgEntry.url?'hue':'normal');
+    document.body.classList.toggle('has-bg-image',!!bgEntry.url);
     saveUserBg(bgEntry.id);
     $$('#userBgGrid .theme-sw').forEach(x=>x.classList.toggle('on',x===b));
     SFX.click();
