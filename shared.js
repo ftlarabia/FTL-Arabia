@@ -182,11 +182,12 @@ const THEMES=[
 {id:'butter-yellow',name:'Butter Yellow 🧈',ac:'#f3d34a',ac2:'#fff3c4',bg:'#241f0d',bg2:'#332b14',decor:'radial-gradient(ellipse 55% 45% at 12% 15%,#f3d34a4d 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 88% 12%,#fff3c440 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 20% 88%,#e0b92e40 0%,transparent 60%),radial-gradient(ellipse 55% 45% at 85% 85%,#f3d34a3d 0%,transparent 55%)',dsize:'cover',drep:'no-repeat'},
 {id:'mocha-mousse',name:'Mocha Mousse ☕',ac:'#c08a5e',ac2:'#e8cdb0',bg:'#20140d',bg2:'#2e1d13',decor:'radial-gradient(ellipse 55% 45% at 12% 18%,#c08a5e4d 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 88% 14%,#e8cdb040 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 18% 88%,#8a5a3640 0%,transparent 60%),radial-gradient(ellipse 55% 45% at 85% 82%,#c08a5e3d 0%,transparent 55%)',dsize:'cover',drep:'no-repeat'},
 {id:'y2k-checker',name:'Y2K Checker ♟️',ac:'#49c5c5',ac2:'#fdf6d8',bg:'#0b2a2a',bg2:'#113636',decor:'conic-gradient(from 90deg at 1px 1px,#49c5c53d 90deg,transparent 90deg)',dsize:'36px 36px',drep:'repeat'},
-{id:'midnight-berry',name:'Midnight Berry 🍇',ac:'#d6336c',ac2:'#f7c6d9',bg:'#1f0a16',bg2:'#301024',decor:'radial-gradient(ellipse 55% 45% at 10% 18%,#d6336c4d 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 90% 14%,#f7c6d940 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 18% 88%,#9c214f40 0%,transparent 60%),radial-gradient(ellipse 55% 45% at 85% 82%,#d6336c3d 0%,transparent 55%)',dsize:'cover',drep:'no-repeat'}
+{id:'midnight-berry',name:'Midnight Berry 🍇',ac:'#d6336c',ac2:'#f7c6d9',bg:'#1f0a16',bg2:'#301024',decor:'radial-gradient(ellipse 55% 45% at 10% 18%,#d6336c4d 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 90% 14%,#f7c6d940 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 18% 88%,#9c214f40 0%,transparent 60%),radial-gradient(ellipse 55% 45% at 85% 82%,#d6336c3d 0%,transparent 55%)',dsize:'cover',drep:'no-repeat'},
+{id:'wallpaper-rose',name:'Rose Wave 🌊',ac:'#e8838f',ac2:'#f8d7da',bg:'#8f3a4a',bg2:'#f0d9d9',decor:'url("/b.jpeg")',dsize:'cover',drep:'no-repeat',isCustom:true,url:'/b.jpeg'},
+{id:'wallpaper-doodle',name:'Pastel Doodle 🌿',ac:'#8fbf8a',ac2:'#f0b88a',bg:'#d8c9a3',bg2:'#f3ead9',decor:'url("/bg.jpeg")',dsize:'cover',drep:'no-repeat',isCustom:true,url:'/bg.jpeg'},
+{id:'wallpaper-checker',name:'Teal Checker 🟦',ac:'#5fb8ac',ac2:'#fdf6d8',bg:'#7fd1c6',bg2:'#fdf6d8',decor:'url("/images.jpeg")',dsize:'cover',drep:'no-repeat',isCustom:true,url:'/images.jpeg'}
 ];
-function customBgs(){try{return JSON.parse(C['th.customBgs']||'[]')}catch(e){return[]}}
-function saveCustomBgs(list){C['th.customBgs']=JSON.stringify(list)}
-function allThemes(){return THEMES.concat(customBgs().map(b=>({id:b.id,name:b.name||'Custom',ac:b.ac||'#ffb703',ac2:b.ac2||'#2ec4b6',bg:b.ac||'#0a2540',bg2:b.ac2||'#0f3157',decor:`url("${b.url}")`,dsize:'cover',drep:'no-repeat',isCustom:true,url:b.url})))}
+function allThemes(){return THEMES}
 function themeSwHTML(t,curId){const bgStyle=t.isCustom?`background-image:url("${t.url}");background-size:cover;background-position:center`:`background:linear-gradient(135deg,${t.bg},${t.bg2} 55%,${t.ac} 120%)`;return`<button type="button" class="theme-sw${t.id===curId?' on':''}" data-th="${t.id}" style="${bgStyle}"><span style="display:flex;gap:4px"><span class="theme-dot" style="background:${t.ac}"></span><span class="theme-dot" style="background:${t.ac2}"></span></span><b>${t.name}</b></button>`}
 const OUTRO_COPY={
 trade:'Ready to stock up?',
@@ -308,18 +309,6 @@ function panelDesign(){
   return `<h3 style="margin-bottom:6px">Themes</h3>
   <p style="color:var(--mut);font-size:.85rem;max-width:560px;margin-bottom:14px">Pick an aesthetic - it sets the colours and background for the whole site in one click. You can still fine-tune the exact colours below after. Visitors can also pick their own theme from the 🎨 button - this one is just the default everyone sees first.</p>
   <div class="themes-grid">${allThemes().map(t=>themeSwHTML(t,curTheme)).join('')}</div>
-  <h3 style="margin:22px 0 4px">Custom backgrounds</h3>
-  <p style="color:var(--mut);font-size:.85rem;max-width:560px;margin-bottom:14px">Upload your own background images (like wallpapers) - they'll show up as extra theme choices above and in every visitor's theme picker, each with its own accent colours.</p>
-  <div class="themes-grid" id="customBgGrid">${customBgs().map(b=>`<div class="cd" data-cbid="${b.id}" style="padding:10px;display:flex;flex-direction:column;gap:8px">
-    <div style="height:70px;border-radius:10px;background-image:url('${b.url}');background-size:cover;background-position:center"></div>
-    <input type="text" class="cbname" value="${b.name||''}" placeholder="Name" style="font-size:.8rem;padding:4px 6px">
-    <div style="display:flex;gap:8px;align-items:center">
-      <label style="font-size:.78rem;display:flex;align-items:center;gap:4px">Accent <input type="color" class="cbac" value="${b.ac||'#ffb703'}"></label>
-      <label style="font-size:.78rem;display:flex;align-items:center;gap:4px">Accent 2 <input type="color" class="cbac2" value="${b.ac2||'#2ec4b6'}"></label>
-    </div>
-    <button type="button" class="btn cbdel" style="background:transparent;border:1px solid var(--mut);color:var(--mut);font-size:.78rem;padding:4px 8px">Remove</button>
-  </div>`).join('')}</div>
-  <button class="btn" id="addBgUpload" type="button" style="margin-bottom:26px">+ Upload background</button>
   <h3 style="margin:22px 0 10px">Colours</h3>
   <div class="ci" style="max-width:420px;margin-bottom:20px">
   <label>Accent <input type="color" id="c1"></label>
@@ -469,37 +458,6 @@ function fillAdPanel(){
       $$('.theme-sw',el).forEach(x=>x.classList.toggle('on',x===b));
       if(document.body.classList.contains('lt'))applyLightVariant();
       SFX.click&&SFX.click();
-    });
-    const bgUploadBtn=$('#addBgUpload');if(bgUploadBtn)bgUploadBtn.onclick=()=>{
-      const input=document.createElement('input');input.type='file';input.accept='image/*';
-      input.onchange=async()=>{
-        const f=input.files[0];if(!f)return;
-        if(!sb)return alert('Supabase is not connected - cannot upload images right now.');
-        const ext=(f.name.split('.').pop()||'jpg').toLowerCase();
-        const path=`bg-themes/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-        const{error:upErr}=await sb.storage.from('ftl-media').upload(path,f,{upsert:true,cacheControl:'3600'});
-        if(upErr)return alert('Upload failed: '+upErr.message);
-        const{data:pub}=sb.storage.from('ftl-media').getPublicUrl(path);
-        const list=customBgs();
-        list.push({id:'custom-'+Date.now(),name:f.name.replace(/\.[^.]+$/,''),url:pub.publicUrl,ac:'#ffb703',ac2:'#2ec4b6'});
-        saveCustomBgs(list);
-        await persistContent();
-        render();
-      };
-      input.click();
-    };
-    $$('.cbdel',el).forEach(b=>b.onclick=async()=>{
-      const id=b.closest('[data-cbid]').dataset.cbid;
-      saveCustomBgs(customBgs().filter(x=>x.id!==id));
-      await persistContent();
-      render();
-    });
-    $$('[data-cbid]',el).forEach(row=>{
-      const id=row.dataset.cbid;
-      const upd=patch=>{const list=customBgs();const i=list.findIndex(x=>x.id===id);if(i>-1){list[i]={...list[i],...patch};saveCustomBgs(list)}};
-      const nameI=$('.cbname',row);if(nameI)nameI.oninput=()=>upd({name:nameI.value});
-      const acI=$('.cbac',row);if(acI)acI.oninput=()=>upd({ac:acI.value});
-      const ac2I=$('.cbac2',row);if(ac2I)ac2I.oninput=()=>upd({ac2:ac2I.value});
     });
     const f1cur=famName(getComputedStyle(document.documentElement).getPropertyValue('--f1'));
     const f2cur=famName(getComputedStyle(document.documentElement).getPropertyValue('--f2'));
